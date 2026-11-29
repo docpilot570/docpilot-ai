@@ -61,7 +61,7 @@ async function runSearch(theme) {
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const rawDetail = String(data?.message || data?.error || data?.detail || "").replace(/[\\r\\n]+/g, " ").slice(0, 180);
+      const rawDetail = String(data?.message || data?.error || data?.detail || "").replace(/[\r\n]+/g, " ").slice(0, 180);
       const safeDetail = apiKey && rawDetail.includes(apiKey) ? "" : rawDetail;
       const error = new Error("SERPER_HTTP_" + response.status);
       error.publicDetail = safeDetail;
@@ -94,7 +94,7 @@ export default async function handler(req, res) {
 
   const message = req.body?.message;
   const chatId = message?.chat?.id;
-  const command = String(message?.text || "").trim().split(/\\s+/)[0].split("@")[0].toLowerCase();
+  const command = String(message?.text || "").trim().split(/\s+/)[0].split("@")[0].toLowerCase();
 
   if (!chatId || !command) {
     return res.status(200).json({ ok: true, ignored: true });
@@ -108,9 +108,9 @@ export default async function handler(req, res) {
 
   let reply;
   if (command === "/start") {
-    reply = "Привет! Это DocPilot Lead Finder.\\n\\nКоманды:\\n/nda — коммерческие сигналы по NDA\\n/ir35 — IR35 и подрядчики\\n/sow — Statement of Work\\n/help — помощь";
+    reply = "Привет! Это DocPilot Lead Finder.\n\nКоманды:\n/nda — коммерческие сигналы по NDA\n/ir35 — IR35 и подрядчики\n/sow — Statement of Work\n/help — помощь";
   } else if (command === "/help") {
-    reply = "Команды поиска по публичным источникам Великобритании:\\n/nda — поиск компаний и проектов с сигналами потребности в NDA\\n/ir35 — IR35 и подрядчики\\n/sow — проекты и Statement of Work\\n\\nРезультаты предварительно оцениваются по текстовым признакам. Бот не отправляет сообщения и заявки в LinkedIn.";
+    reply = "Команды поиска по публичным источникам Великобритании:\n/nda — поиск компаний и проектов с сигналами потребности в NDA\n/ir35 — IR35 и подрядчики\n/sow — проекты и Statement of Work\n\nРезультаты предварительно оцениваются по текстовым признакам. Бот не отправляет сообщения и заявки в LinkedIn.";
   } else {
     const theme = command === "/nda" ? "nda" : command === "/ir35" ? "ir35" : command === "/sow" ? "sow" : null;
     if (!theme) {
@@ -127,8 +127,8 @@ export default async function handler(req, res) {
         const errorCode = String(error?.message || "UNKNOWN_ERROR");
         if (errorCode === "SERPER_NOT_CONFIGURED") {
           reply = "Поиск не настроен: отсутствует SERPER_API_KEY.";
-        } else if (/^SERPER_HTTP_\\d{3}$/.test(errorCode)) {
-          reply = "Serper отклонил запрос (HTTP " + errorCode.slice(-3) + ")." + (error?.publicDetail ? "\\nОтвет Serper: " + error.publicDetail : "") + "\\nКлюч доступа бот не показывает.";
+        } else if (/^SERPER_HTTP_\d{3}$/.test(errorCode)) {
+          reply = "Serper отклонил запрос (HTTP " + errorCode.slice(-3) + ")." + (error?.publicDetail ? "\nОтвет Serper: " + error.publicDetail : "") + "\nКлюч доступа бот не показывает.";
         } else {
           reply = "Не удалось выполнить поиск (" + errorCode.slice(0, 80) + "). Ключ доступа не выводится. Пришлите мне этот текст ошибки.";
         }
